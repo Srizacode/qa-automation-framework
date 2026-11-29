@@ -1,0 +1,73 @@
+# GitHub Actions CI:
+#  - every push / pull request  -> SMOKE suite (fast feedback)
+#  - every night 02:00 IST      -> full REGRESSION suite
+#  - "Run workflow" button      -> pick any suite manually
+name: Test Automation
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '30 20 * * *'      # 20:30 UTC = 02:00 IST
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: 'TestNG suite'
+        required: true
+        default: 'smoke'
+        type: choice
+        options: [ smoke, regression, api, ui ]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Pick suite
+        id: pick
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then echo "suite=regression" >> $GITHUB_OUTPUT;
+          elif [ -n "${{ github.event.inputs.suite }}" ]; then echo "suite=${{ github.event.inputs.suite }}" >> $GITHUB_OUTPUT;
+          else echo "suite=smoke" >> $GITHUB_OUTPUT; fi
+
+      # Chrome is pre-installed on ubuntu-latest; Selenium Manager fetches the driver.
+      - name: Run ${{ steps.pick.outputs.suite }} suite
+        run: mvn -B clean test -Dsuite=${{ steps.pick.outputs.suite }} -Dbrowser=chrome -Dheadless=true
+
+      - name: Build Allure report
+        if: always()
+        run: mvn -B allure:report
+
+      - name: Upload Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-${{ steps.pick.outputs.suite }}
+          path: target/site/allure-maven-plugin
+
+      - name: Upload logs, screenshots and timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-and-timings-${{ steps.pick.outputs.suite }}
+          path: |
+            target/execution-times.csv
+            target/logs/
+            target/screenshots/
+          if-no-files-found: ignore

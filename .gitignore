@@ -1,0 +1,12 @@
+target/
+allure-results/
+allure-report/
+logs/
+screenshots/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+# never commit local secrets
+.env
+src/test/resources/config/local.properties

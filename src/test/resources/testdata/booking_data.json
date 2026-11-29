@@ -1,0 +1,28 @@
+{
+  "bookings": [
+    {
+      "firstname": "Asha",
+      "lastname": "Roy",
+      "totalprice": 120,
+      "depositpaid": true,
+      "bookingdates": { "checkin": "2027-02-01", "checkout": "2027-02-04" },
+      "additionalneeds": "Breakfast"
+    },
+    {
+      "firstname": "Rahul",
+      "lastname": "Sen",
+      "totalprice": 450,
+      "depositpaid": false,
+      "bookingdates": { "checkin": "2027-03-10", "checkout": "2027-03-15" },
+      "additionalneeds": "Airport pickup"
+    },
+    {
+      "firstname": "Meera",
+      "lastname": "Das",
+      "totalprice": 80,
+      "depositpaid": true,
+      "bookingdates": { "checkin": "2027-04-20", "checkout": "2027-04-21" },
+      "additionalneeds": "None"
+    }
+  ]
+}
