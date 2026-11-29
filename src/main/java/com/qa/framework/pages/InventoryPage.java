@@ -27,7 +27,7 @@ public class InventoryPage extends BasePage {
     }
 
     public boolean isLoaded() {
-        return WaitUtils.urlContains(driver, "inventory") && "Products".equals(getTitle());
+        return WaitUtils.urlContains(driver, "inventory") && "Producds".equals(getTitle());
     }
 
     public int productCount() {
